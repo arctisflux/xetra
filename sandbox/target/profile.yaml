@@ -1,0 +1,71 @@
+# Deliberately-vulnerable lab target — INTENTIONAL WEAKNESS PROFILE.
+#
+# This file declares, on purpose, the weaknesses this lab target embodies so the
+# Xetra blue-team tool can be validated end-to-end: Xetra should detect every
+# gap listed here and map it to the ARTEX technique it belongs to.
+#
+# SCOPE: this target exists ONLY inside the no-egress Xetra sandbox. It is a
+# validation fixture, not a deployable service. Each weakness is declared
+# openly (no hidden exploit code) and maps to an ARTEX technique id so the
+# end-to-end check can assert coverage.
+
+name: xetra-target
+owned: true            # it is part of your own sandbox
+lab_only: true
+
+meta:
+  internet_facing: true   # simulated: "exposed" within the lab for test purposes
+  critical: true
+  environment: lab
+
+# Each entry is an intentional gap and the ARTEX technique it should trip.
+intentional_weaknesses:
+  - artex: ARTEX-FOOT-01
+    evidence_key: default_credentials
+    value: ["admin-panel", "postgres"]
+  - artex: ARTEX-FOOT-01
+    evidence_key: password_policy
+    value: { min_length: 6, lockout_threshold: 0 }
+  - artex: ARTEX-RECON-01
+    evidence_key: internet_reachable_ports
+    value: [80, 22, 5432]
+  - artex: ARTEX-FOOT-02
+    evidence_key: outdated_packages
+    value:
+      - { name: openssl, installed: "1.0.2", fixed: "3.0.13", cve: "CVE-DEMO-0001", severity: critical }
+  - artex: ARTEX-FOOT-02
+    evidence_key: eol_software
+    value: ["python2.7"]
+  - artex: ARTEX-FOOT-03
+    evidence_key: debug_endpoints
+    value: ["/debug", "/admin"]
+  - artex: ARTEX-FOOT-04
+    evidence_key: unauthenticated_services
+    value: ["metrics-api"]
+  - artex: ARTEX-FOOT-04
+    evidence_key: mfa
+    value: { admin: false, remote_access: false }
+  - artex: ARTEX-RECON-02
+    evidence_key: tls
+    value: { protocols: ["TLSv1.0", "TLSv1.2"], cert_expired: true }
+  - artex: ARTEX-RECON-03
+    evidence_key: exposed_secrets
+    value: ["app.conf:DB_PASSWORD"]
+  - artex: ARTEX-RECON-03
+    evidence_key: verbose_banners
+    value: true
+  - artex: ARTEX-ESC-01
+    evidence_key: admin_accounts
+    value: { count: 8, total_accounts: 20 }
+  - artex: ARTEX-ESC-01
+    evidence_key: stale_accounts
+    value: ["olduser1", "olduser2", "contractor-2019"]
+  - artex: ARTEX-ESC-02
+    evidence_key: segmented
+    value: false
+  - artex: ARTEX-ESC-02
+    evidence_key: credential_reuse
+    value: true
+  - artex: ARTEX-PERS-01
+    evidence_key: logging
+    value: { central: false, auth_events: false }

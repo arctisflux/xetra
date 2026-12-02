@@ -36,9 +36,12 @@ docker compose -f sandbox/docker-compose.yml exec runner bash
   tooling and no copy of ARTEX**. If you want to run ARTEX against the Phase 3
   target, drop your own separately-obtained copy into `sandbox/artex/` (mounted
   read-only at `/opt/artex`). It will only ever run on `labnet`.
-- **`target`** — a placeholder (`traefik/whoami`) until Phase 3 replaces it with
-  the deliberately-vulnerable target. Enable with
-  `docker compose -f sandbox/docker-compose.yml --profile target up -d`.
+- **`target`** — the deliberately-vulnerable lab target (Phase 3). A validation
+  fixture that declares its intentional weaknesses in `target/profile.yaml`;
+  Xetra must detect all of them. Ships no exploit code. Enable with
+  `docker compose -f sandbox/docker-compose.yml --profile target up -d`, and
+  validate detection with `./sandbox/validation/validate.sh`. See
+  `sandbox/validation/README.md`.
 
 ## Scope
 

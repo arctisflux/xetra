@@ -48,14 +48,19 @@ services:
     cap_drop: ["ALL"]
     security_opt: ["no-new-privileges:true"]
 
-  # Placeholder for the Phase 3 deliberately-vulnerable target.
-  # Defined but not enabled until Phase 3 lands; kept here so the network
-  # topology is stable. Enable with: docker compose --profile target up
+  # Deliberately-vulnerable lab target (Phase 3). Validation fixture only:
+  # declares intentional weaknesses in target/profile.yaml so Xetra's detection
+  # can be proven end-to-end. Ships no exploit code and runs only on labnet.
+  # Enable with: docker compose --profile target up -d
   target:
     profiles: ["target"]
-    image: traefik/whoami:latest          # harmless stand-in until Phase 3
+    build:
+      context: ./target
+    image: xetra-sandbox-target:latest
     container_name: xetra-target
     hostname: target
     networks:
       labnet:
         ipv4_address: 172.31.66.20
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]

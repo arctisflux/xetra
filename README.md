@@ -45,6 +45,8 @@ pipeline. Reports render as Markdown, JSON, or HTML.
 
 **Full walkthrough (real use + the Docker test-bed): [`docs/USAGE.md`](docs/USAGE.md).**
 
+**Testing Xetra (start with the built-in sandbox): [`docs/TESTING.md`](docs/TESTING.md).**
+
 ## What's here
 
 **Phase 1 — blue-team gap-mapper**

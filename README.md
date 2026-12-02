@@ -13,6 +13,8 @@ exactly what to patch, update, or reconfigure to deny it a foothold.
 > `owned: true`, performs no scanning or exploitation, and its collector reads
 > only the local host. See [`docs/SCOPE_AND_ETHICS.md`](docs/SCOPE_AND_ETHICS.md).
 
+For how the three phases fit together, see [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+
 ## How it ties to ARTEX
 
 Every check Xetra runs is mapped to an ARTEX technique and to MITRE ATT&CK, so

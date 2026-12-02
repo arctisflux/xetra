@@ -1,0 +1,50 @@
+# Xetra inventory — OWNED ASSETS ONLY.
+#
+# Every asset MUST set `owned: true`. Xetra refuses to assess anything that is
+# not confirmed as owned by, and authorised for testing by, the operator.
+#
+# `evidence` holds facts gathered read-only (by `xetra collect`, your CMDB, or
+# your existing scanners). Anything you omit is reported as `unknown`, never
+# guessed. `meta` describes the asset so Xetra can prioritise exposure.
+
+assets:
+  - name: web-prod-01
+    owned: true
+    meta:
+      internet_facing: true
+      critical: true
+      environment: production
+    evidence:
+      listening_ports: [80, 443, 22]
+      internet_reachable_ports: [80, 443, 22]   # SSH exposed -> flagged
+      tls:
+        protocols: [TLSv1.1, TLSv1.2]           # weak protocol enabled -> flagged
+        cert_expired: false
+      outdated_packages:
+        - { name: openssl, installed: "1.1.1f", fixed: "3.0.13", cve: "CVE-2023-xxxx", severity: high }
+      eol_software: []
+      default_credentials: []
+      password_policy: { min_length: 8, lockout_threshold: 0 }   # weak -> flagged
+      mfa: { admin: false, remote_access: true }                  # admin MFA gap
+      unauthenticated_services: []
+      debug_endpoints: ["/actuator/env"]                          # exposed -> flagged
+      verbose_banners: true
+      logging: { central: true, auth_events: false }
+      segmented: true
+      admin_accounts: { count: 2, total_accounts: 40 }
+      stale_accounts: []
+      credential_reuse: false
+      exposed_secrets: []
+
+  - name: db-internal-01
+    owned: true
+    meta:
+      internet_facing: false
+      critical: true
+      environment: production
+    evidence:
+      listening_ports: [5432]
+      segmented: false                 # critical + flat network -> flagged
+      default_credentials: ["postgres"]  # default creds -> CRITICAL
+      logging: { central: false, auth_events: false }
+      credential_reuse: true

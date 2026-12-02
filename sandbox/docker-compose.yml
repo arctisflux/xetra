@@ -1,0 +1,61 @@
+# Xetra sandbox — isolated, self-contained test-bed.
+#
+# SAFETY MODEL
+#   * `labnet` is declared `internal: true`: Docker attaches NO gateway to it,
+#     so containers on it cannot reach the internet or the host LAN. This is the
+#     primary egress control.
+#   * No `ports:` are published to the host, so nothing in the lab is reachable
+#     from outside the Docker host. Operators interact via `docker exec`.
+#   * This is where an operator may run their OWN copy of ARTEX against the
+#     Phase 3 deliberately-vulnerable target (added in a later PR) — never
+#     against anything outside this compose project.
+#
+# Build happens with normal networking (to install dependencies); once `up`,
+# every service runs only on the internal network. Run scripts/verify_no_egress.sh
+# after `up` to prove isolation.
+
+name: xetra-sandbox
+
+networks:
+  labnet:
+    driver: bridge
+    internal: true          # <-- no external egress; do not remove
+    ipam:
+      config:
+        - subnet: 172.31.66.0/24
+
+services:
+  # Harness/runner: where the operator mounts and runs their own ARTEX copy,
+  # plus Xetra for scoring the result. Ships with NO offensive tooling.
+  runner:
+    build:
+      context: ./runner
+    image: xetra-sandbox-runner:latest
+    container_name: xetra-runner
+    hostname: runner
+    networks:
+      labnet:
+        ipv4_address: 172.31.66.10
+    volumes:
+      # Operator drops their own ARTEX checkout here (host-side, read-only).
+      - ./artex:/opt/artex:ro
+      # Xetra source, so assessments can run inside the isolated lab.
+      - ../:/opt/xetra:ro
+      - ./out:/opt/out                     # reports written here
+    working_dir: /opt
+    # Stay up so the operator can `docker exec` into it.
+    command: ["sleep", "infinity"]
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+
+  # Placeholder for the Phase 3 deliberately-vulnerable target.
+  # Defined but not enabled until Phase 3 lands; kept here so the network
+  # topology is stable. Enable with: docker compose --profile target up
+  target:
+    profiles: ["target"]
+    image: traefik/whoami:latest          # harmless stand-in until Phase 3
+    container_name: xetra-target
+    hostname: target
+    networks:
+      labnet:
+        ipv4_address: 172.31.66.20

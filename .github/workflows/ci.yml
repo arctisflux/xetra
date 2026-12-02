@@ -8,7 +8,9 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    # ubuntu-22.04: setup-python has no 3.9 build for the newer ubuntu-latest
+    # image, and 3.9 is this package's declared minimum (pyproject requires-python).
+    runs-on: ubuntu-22.04
     strategy:
       fail-fast: false
       matrix:

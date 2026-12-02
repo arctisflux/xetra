@@ -1,0 +1,137 @@
+# Xetra ARTEX Technique Catalogue
+# ---------------------------------
+# This catalogue is the defensive mirror of the ARTEX offensive AI
+# penetration-testing framework. Each entry describes a capability that an
+# ARTEX-style autonomous agent chain is known (from public reporting and the
+# framework's own documented agent roles) to attempt during an engagement,
+# and maps it to:
+#   * the ARTEX "kill-chain" phase it belongs to,
+#   * the MITRE ATT&CK technique(s) it corresponds to,
+#   * the defensive checks Xetra runs to detect the gap it would exploit,
+#   * remediation guidance that closes that gap.
+#
+# IMPORTANT: Xetra never performs the offensive action. It only looks for the
+# *precondition* that would let an ARTEX agent succeed, on assets the operator
+# owns, and reports how to remove it. The "technique" here is the thing we are
+# defending against, catalogued so coverage can be audited against ARTEX.
+
+version: 1
+source:
+  framework: ARTEX
+  note: >
+    Technique descriptions are derived from public security reporting
+    (Unit 42, Cisco Talos, Dark Reading, Help Net) and ARTEX's documented
+    agent roles. They describe adversary behaviour for defensive coverage;
+    no offensive procedure is reproduced.
+
+phases:
+  - id: recon
+    name: Reconnaissance & Attack-Surface Mapping
+  - id: foothold
+    name: Initial Access / Foothold
+  - id: escalate
+    name: Privilege Escalation & Lateral Movement
+  - id: persist
+    name: Persistence & Impact
+
+techniques:
+  - id: ARTEX-RECON-01
+    phase: recon
+    name: External service & port enumeration
+    description: >
+      ARTEX's recon agent enumerates reachable network services to build a
+      target map. Exposed management and legacy services are prime footholds.
+    mitre: [T1595.001, T1046]
+    checks: [network_exposure.listening_services, network_exposure.management_exposed]
+    severity_hint: high
+
+  - id: ARTEX-RECON-02
+    phase: recon
+    name: TLS / certificate weakness profiling
+    description: >
+      The recon agent profiles TLS endpoints for weak protocol versions,
+      expired certs and weak ciphers, which it uses to select downgrade or
+      interception avenues.
+    mitre: [T1595, T1592.004]
+    checks: [misconfig.weak_tls]
+    severity_hint: medium
+
+  - id: ARTEX-RECON-03
+    phase: recon
+    name: Public metadata & secret harvesting
+    description: >
+      ARTEX scrapes config artefacts, repos and response headers for leaked
+      secrets, versions and internal hostnames to seed later agents.
+    mitre: [T1592, T1589]
+    checks: [credentials.exposed_secrets, misconfig.verbose_banners]
+    severity_hint: high
+
+  - id: ARTEX-FOOT-01
+    phase: foothold
+    name: Default & weak credential access
+    description: >
+      The access agent attempts known default and weak credentials against
+      enumerated services. Default creds remain its highest-yield foothold.
+    mitre: [T1078.001, T1110]
+    checks: [credentials.default_accounts, credentials.weak_password_policy]
+    severity_hint: critical
+
+  - id: ARTEX-FOOT-02
+    phase: foothold
+    name: Unpatched known-vulnerability exploitation
+    description: >
+      ARTEX correlates fingerprinted versions with public CVEs and attempts
+      exploitation of unpatched, internet-reachable software.
+    mitre: [T1190]
+    checks: [patching.outdated_packages, patching.eol_software]
+    severity_hint: critical
+
+  - id: ARTEX-FOOT-03
+    phase: foothold
+    name: Exposed admin interface / misconfiguration abuse
+    description: >
+      The access agent targets exposed admin panels, open directory listings,
+      debug endpoints and permissive CORS to gain an initial foothold.
+    mitre: [T1190, T1133]
+    checks: [network_exposure.management_exposed, misconfig.debug_endpoints]
+    severity_hint: high
+
+  - id: ARTEX-FOOT-04
+    phase: foothold
+    name: Missing / weak authentication on services
+    description: >
+      ARTEX flags services with no authentication, anonymous access or
+      single-factor admin access and uses them as entry points.
+    mitre: [T1133, T1078]
+    checks: [auth.unauthenticated_services, auth.mfa_gaps]
+    severity_hint: high
+
+  - id: ARTEX-ESC-01
+    phase: escalate
+    name: Over-permissioned account abuse
+    description: >
+      The escalation agent uses over-permissioned or stale accounts and
+      excessive privileges to move from foothold to control.
+    mitre: [T1078, T1098]
+    checks: [access.excessive_privilege, access.stale_accounts]
+    severity_hint: high
+
+  - id: ARTEX-ESC-02
+    phase: escalate
+    name: Lateral movement via flat networks
+    description: >
+      ARTEX pivots across unsegmented networks and reusable credentials to
+      reach high-value assets from a low-value foothold.
+    mitre: [T1021, T1210]
+    checks: [network_exposure.flat_network, credentials.credential_reuse]
+    severity_hint: high
+
+  - id: ARTEX-PERS-01
+    phase: persist
+    name: Weak logging / blind-spot exploitation
+    description: >
+      ARTEX favours targets with poor logging and alerting so its actions go
+      unnoticed; gaps in telemetry extend dwell time.
+    mitre: [T1562.008, T1070]
+    checks: [misconfig.logging_gaps]
+    severity_hint: medium
